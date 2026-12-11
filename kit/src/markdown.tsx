@@ -20,7 +20,7 @@ const PROSE = cn(
   '[&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-neutral-3 [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.875em]',
   '[&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-neutral-3 [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:focus-visible:outline-2 [&_pre]:focus-visible:-outline-offset-2 [&_pre]:focus-visible:outline-focus',
   '[&_blockquote]:my-2 [&_blockquote]:border-s-2 [&_blockquote]:border-neutral-6 [&_blockquote]:ps-3 [&_blockquote]:text-neutral-11',
-  '[&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_table]:border-collapse [&_th]:border-b [&_th]:border-neutral-6 [&_th]:py-1 [&_th]:pe-3 [&_th]:text-start [&_th]:font-medium [&_td]:border-b [&_td]:border-neutral-6 [&_td]:py-1 [&_td]:pe-3',
+  '[&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:focus-visible:outline-2 [&_table]:focus-visible:-outline-offset-2 [&_table]:focus-visible:outline-focus [&_th]:border-b [&_th]:border-neutral-6 [&_th]:py-1 [&_th]:pe-3 [&_th]:text-start [&_th]:font-medium [&_td]:border-b [&_td]:border-neutral-6 [&_td]:py-1 [&_td]:pe-3',
   '[&_hr]:my-3 [&_hr]:border-neutral-6',
 )
 
@@ -28,8 +28,7 @@ const PROSE = cn(
 type TreeNode = { type: string; tagName?: string; value?: string; children?: TreeNode[] }
 
 /** A node's words, nested lists left out. */
-const textOf = (n: TreeNode): string =>
-  n.type === 'text' ? (n.value ?? '') : n.tagName === 'ul' || n.tagName === 'ol' ? '' : (n.children ?? []).map(textOf).join('')
+const textOf = (n: TreeNode): string => (n.type === 'text' ? (n.value ?? '') : n.tagName === 'ul' || n.tagName === 'ol' ? '' : (n.children ?? []).map(textOf).join(''))
 
 /** The text of the task item a checkbox is in. */
 const TaskText = createContext<string | undefined>(undefined)
@@ -47,10 +46,11 @@ export function Markdown({ children, linkAs: A, className }: { children: string;
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          // A code block scrolls sideways when its lines are long, so it is
-          // a tab stop: the keyboard can then scroll it (axe-core,
-          // scrollable-region-focusable).
+          // A code block or a table scrolls sideways when it is wider than
+          // its column, so each is a tab stop: the keyboard can then scroll
+          // it (axe-core, scrollable-region-focusable).
           pre: ({ node: _node, ...props }) => <pre tabIndex={0} {...props} />,
+          table: ({ node: _node, ...props }) => <table tabIndex={0} {...props} />,
           li: ({ node, children, ...props }) =>
             (props.className ?? '').split(' ').includes('task-list-item') ? (
               <li {...props}>

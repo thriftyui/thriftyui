@@ -1,0 +1,6 @@
+# For an app made from the template in a folder of its own: what npm installs
+# and what the builds make stay out of its git.
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/

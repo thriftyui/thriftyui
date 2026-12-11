@@ -1,6 +1,7 @@
 mod files;
 mod folder;
 mod terminal;
+mod test_door;
 mod tree;
 
 use folder::FolderInfo;
@@ -28,6 +29,24 @@ fn recent_file(app: &AppHandle) -> Result<PathBuf, String> {
 #[tauri::command]
 fn recent_folders(app: AppHandle) -> Result<Vec<String>, String> {
   Ok(folder::read_recent(&recent_file(&app)?))
+}
+
+/// Takes `path` off the recent list, or every one with none; the folders stay (folder.rs).
+#[tauri::command]
+fn forget_recent(app: AppHandle, path: Option<String>) -> Result<Vec<String>, String> {
+  folder::forget(&recent_file(&app)?, path.as_deref())
+}
+
+/// File > Show Archive in Finder: the project's .archive/ -- what Claude moved there rather than deleting -- shown in
+/// the Finder, or the project's folder when it has none. `open -R` "Reveals the file(s) in the Finder instead of
+/// opening them" (`man open`); Thrifty Builder's archive.rs.
+#[tauri::command]
+fn reveal_archive(state: State<AppState>) -> Result<(), String> {
+  let root = open_root(&state)?;
+  let archive = root.join(".archive");
+  let path = if archive.is_dir() { archive } else { root };
+  let out = std::process::Command::new("/usr/bin/open").arg("-R").arg(&path).output().map_err(|e| e.to_string())?;
+  if out.status.success() { Ok(()) } else { Err(String::from_utf8_lossy(&out.stderr).trim().to_string()) }
 }
 
 /// Where New project puts a project unless told otherwise: "Projects" in
@@ -150,9 +169,19 @@ pub fn run() {
         )?;
       }
       app.manage(AppState::default());
+      // A development build only: the door an orchestrator's Claude Code, outside the app, drives it through
+      // (test_door.rs). Never opened in a release build, where `debug_assertions` is false.
+      app.manage(test_door::Door::default());
+      if cfg!(debug_assertions) {
+        if let Ok(data) = app.path().app_data_dir() {
+          if let Err(e) = test_door::open(app.handle().clone(), &data) {
+            eprintln!("The test door did not open: {e}");
+          }
+        }
+      }
       Ok(())
     })
-    .invoke_handler(tauri::generate_handler![recent_folders, default_parent, open_folder, new_project, close_folder, list_tree, read_text, read_bytes, term_start, term_write, term_resize, term_stop])
+    .invoke_handler(tauri::generate_handler![recent_folders, forget_recent, reveal_archive, default_parent, open_folder, new_project, close_folder, list_tree, read_text, read_bytes, term_start, term_write, term_resize, term_stop, test_door::test_door_screen])
     .build(tauri::generate_context!())
     .expect("error while building tauri application")
     // Quitting stops the terminal the app started.

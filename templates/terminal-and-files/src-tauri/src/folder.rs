@@ -30,6 +30,20 @@ pub fn read_recent(file: &Path) -> Vec<String> {
     list.into_iter().filter(|p| Path::new(p).is_dir()).collect()
 }
 
+/// Takes `path` off the recent list -- or every one, given none -- and returns the list left. Only the list
+/// changes: the folder and its files stay where they are (Thrifty Builder's
+/// folder.rs, forget).
+pub fn forget(recent_file: &Path, path: Option<&str>) -> Result<Vec<String>, String> {
+    let left: Vec<String> = match path {
+        Some(p) => read_recent(recent_file).into_iter().filter(|r| r != p).collect(),
+        None => Vec::new(),
+    };
+    if recent_file.exists() {
+        std::fs::write(recent_file, serde_json::to_string_pretty(&left).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    }
+    Ok(left)
+}
+
 /// `root` first, then the rest as they were, at most MAX_RECENT.
 fn put_first(list: Vec<String>, root: &str) -> Vec<String> {
     let mut out = vec![root.to_string()];
@@ -82,6 +96,20 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("terminal-and-files-test-{name}-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         dir
+    }
+
+    #[test]
+    fn forgetting_takes_it_off_the_list_and_leaves_the_folder() {
+        let base = scratch("forget");
+        let (a, b) = (base.join("a"), base.join("b"));
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let file = base.join("recent.json");
+        let (a_text, b_text) = (a.to_string_lossy().into_owned(), b.to_string_lossy().into_owned());
+        std::fs::write(&file, serde_json::to_string(&[&a_text, &b_text]).unwrap()).unwrap();
+        assert_eq!(super::forget(&file, Some(&a_text)).unwrap(), vec![b_text]);
+        assert!(super::forget(&file, None).unwrap().is_empty());
+        assert!(a.is_dir(), "the folder itself stays");
     }
 
     #[test]

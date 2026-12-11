@@ -27,7 +27,7 @@ export const FINISHES: { value: FinishChoice; label: string }[] = [
   { value: 'zebra', label: 'Zebra' },
   { value: 'leopard', label: 'Leopard' },
   { value: 'tiger', label: 'Tiger' },
-  { value: 'funfetti', label: 'Funfetti' },
+  { value: 'funfetti', label: 'Sprinkles' },
   { value: 'sky', label: 'Sky' },
   { value: 'fishtank', label: 'Fish tank' },
 ]

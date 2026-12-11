@@ -62,17 +62,36 @@ fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
-/// Variables of a Claude Code session the app was started from (seen
-/// 2026-10-17: started by Claude Code, the app had CLAUDECODE=1,
-/// CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_PID and
-/// more). They belong to that session, so the shell does not get them;
-/// started from Finder or a terminal of the user's own, there are none.
+/// The variables a Claude Code session sets about itself in what it starts
+/// (code.claude.com/docs/en/env-vars, and seen in a session 2026-11-24). An
+/// app started by a Claude Code session inherits them; they belong to that
+/// session, so the shell does not get them. Anything else is the person's
+/// own -- their sign-in, provider and settings -- and is left as it is, as
+/// Claude Code's terms for products ask (no sign-in route restricted).
+const SESSION_VARS: [&str; 15] = [
+    "CLAUDECODE",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_CHILD_NOTES_DIR",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_BRIDGE_SESSION_ID",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_REMOTE",
+    "CLAUDE_CODE_REMOTE_SESSION_ID",
+    "CLAUDE_PID",
+    "CLAUDE_EFFORT",
+    "CLAUDE_JOB_DIR",
+];
+
 fn parent_session_vars(vars: impl Iterator<Item = String>) -> Vec<String> {
     let vars: Vec<String> = vars.collect();
     if !vars.iter().any(|k| k == "CLAUDECODE") {
         return Vec::new();
     }
-    vars.into_iter().filter(|k| k == "CLAUDECODE" || k == "CLAUDE_PID" || k == "CLAUDE_EFFORT" || k.starts_with("CLAUDE_CODE_")).collect()
+    vars.into_iter().filter(|k| SESSION_VARS.contains(&k.as_str())).collect()
 }
 
 /// The whole UTF-8 at the front of `pending`; a character cut in two by a
@@ -91,14 +110,21 @@ fn take_utf8(pending: &mut Vec<u8>) -> String {
     text
 }
 
+/// Claude Code's own notice when it finishes or waits for the person, as the
+/// terminal bell: the window hears it (src/bell.ts) and bounces the Dock icon
+/// (code.claude.com/docs/en/terminal-config, "Get a terminal bell or
+/// notification"). Passed with `--settings`, which overrides only the keys it
+/// names, for this session (the CLI reference).
+const BELL_SETTINGS: &str = r#"{"preferredNotifChannel":"terminal_bell"}"#;
+
 /// The shell line that starts Claude Code: with `--plugin-dir` for a plugin, its path quoted for the
 /// shell; carrying on the folder's most recent conversation (`--continue`, the CLI reference), and
 /// where there is none -- `claude --continue` then says "No conversation found to continue" and
 /// exits 1 (seen 2026-11-12, v2.1.322) -- the screen cleared and a new one started.
 pub fn launch_line(plugin: Option<&Path>, continue_last: bool) -> String {
     let claude = match plugin {
-        Some(p) => format!("claude --plugin-dir {}", shell_quote(&p.display().to_string())),
-        None => "claude".to_owned(),
+        Some(p) => format!("claude --settings {} --plugin-dir {}", shell_quote(BELL_SETTINGS), shell_quote(&p.display().to_string())),
+        None => format!("claude --settings {}", shell_quote(BELL_SETTINGS)),
     };
     if continue_last {
         format!("{claude} --continue || {{ printf '\\033[H\\033[2J'; {claude}; }}")
@@ -182,14 +208,19 @@ mod tests {
     #[test]
     fn the_launch_line_carries_on_the_last_conversation_or_starts_a_new_one() {
         use std::path::Path;
-        assert_eq!(super::launch_line(None, false), "claude");
-        assert_eq!(super::launch_line(Some(Path::new("/a b/p")), false), "claude --plugin-dir '/a b/p'");
+        let bell = super::shell_quote(super::BELL_SETTINGS);
+        assert_eq!(super::launch_line(None, false), format!("claude --settings {bell}"));
+        assert_eq!(super::launch_line(Some(Path::new("/a b/p")), false), format!("claude --settings {bell} --plugin-dir '/a b/p'"));
         let line = super::launch_line(Some(Path::new("/p")), true);
-        assert_eq!(line, "claude --plugin-dir '/p' --continue || { printf '\\033[H\\033[2J'; claude --plugin-dir '/p'; }");
+        let one = format!("claude --settings {bell} --plugin-dir '/p'");
+        assert_eq!(line, format!("{one} --continue || {{ printf '\\033[H\\033[2J'; {one}; }}"));
         // The shell runs the second when the first fails, as `claude --continue` does with no conversation.
-        let tried = line.replace("claude", "false").replacen("false --plugin-dir '/p'; }", "echo new; }", 1);
+        let tried = line.replace("claude", "false").replacen(&format!("false --settings {bell} --plugin-dir '/p'; }}"), "echo new; }", 1);
         let out = std::process::Command::new("/bin/sh").args(["-c", &tried]).output().unwrap();
         assert!(String::from_utf8_lossy(&out.stdout).ends_with("new\n"));
+        // The bell setting reaches the shell whole, as Claude Code is given it.
+        let out = std::process::Command::new("/bin/sh").args(["-c", &format!("printf %s {bell}")]).output().unwrap();
+        assert_eq!(String::from_utf8(out.stdout).unwrap(), super::BELL_SETTINGS);
     }
 
     #[test]
@@ -213,6 +244,11 @@ mod tests {
         out.sort();
         assert_eq!(out, vec!["CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID"]);
         assert!(parent_session_vars(keys(&["CLAUDE_CODE_SCROLL_SPEED", "PATH"])).is_empty());
+        // The person's sign-in and provider are theirs: kept, even from a Claude Code session.
+        let kept = ["CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "CLAUDE_CODE_CLIENT_CERT", "CLAUDE_CODE_NO_FLICKER"];
+        let out = parent_session_vars(keys(&["CLAUDECODE", "CLAUDE_CODE_MESSAGING_TOKEN"]).chain(keys(&kept)));
+        assert!(kept.iter().all(|k| !out.iter().any(|o| o == k)), "{out:?}");
+        assert!(out.iter().any(|o| o == "CLAUDE_CODE_MESSAGING_TOKEN"));
     }
 
     #[test]

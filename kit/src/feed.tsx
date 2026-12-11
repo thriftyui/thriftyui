@@ -15,10 +15,8 @@ import { cn } from './cn.ts'
 // `onNearEnd` is called as the end nears.
 //
 // `wheel`: the feed in a box a few articles tall, in place of "Show more",
-// each article snapping to the middle, the box fading at its edges, and,
-// where the browser has scroll-driven animations and motion is not reduced,
-// each article turning back near an edge as a picker wheel's do. 14rem
-// tall unless the className sets another height.
+// each article snapping to the middle and the box fading at its edges; the
+// articles stay flat. 14rem tall unless the className sets another height.
 
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 

@@ -4,9 +4,7 @@ import { Markdown } from './markdown.tsx'
 
 describe('Markdown', () => {
   it('draws what an assistant writes: emphasis, lists, links, code, tables', () => {
-    const { container } = render(
-      <Markdown>{'Use **Tabs**.\n\n- one\n- two\n\nSee [the guide](/guides/dark-mode) and `cn`.\n\n| a | b |\n|---|---|\n| 1 | 2 |'}</Markdown>,
-    )
+    const { container } = render(<Markdown>{'Use **Tabs**.\n\n- one\n- two\n\nSee [the guide](/guides/dark-mode) and `cn`.\n\n| a | b |\n|---|---|\n| 1 | 2 |'}</Markdown>)
     expect(container.querySelector('strong')?.textContent).toBe('Tabs')
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByRole('link', { name: 'the guide' }).getAttribute('href')).toBe('/guides/dark-mode')
@@ -21,7 +19,7 @@ describe('Markdown', () => {
     const link = screen.getByText('click').closest('a')
     expect(link?.getAttribute('href') ?? '').not.toMatch(/javascript/i)
   })
-  it('draws its links with the app\'s own link when given, the address already made safe', () => {
+  it("draws its links with the app's own link when given, the address already made safe", () => {
     const Own = ({ href, children }: { href: string; children?: React.ReactNode }) => (
       <a href={href} data-own="">
         {children}
@@ -35,6 +33,11 @@ describe('Markdown', () => {
   it('makes a code block a tab stop, so the keyboard can scroll it', () => {
     const { container } = render(<Markdown>{'```\nconst a = 1\n```'}</Markdown>)
     expect(container.querySelector('pre')?.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('makes a table a tab stop, so the keyboard can scroll it sideways', () => {
+    const { container } = render(<Markdown>{'| A | B |\n|---|---|\n| 1 | 2 |'}</Markdown>)
+    expect(container.querySelector('table')?.getAttribute('tabindex')).toBe('0')
   })
 
   it("names a task list's checkboxes by their tasks", () => {

@@ -1,8 +1,12 @@
 /* Tailwind, the kit's theme, and the files for Tailwind to read (it skips
-   node_modules): the kit's. The kit's themes, for the gray accent on the
-   page's root (index.html). */
+   node_modules): the kit's -- installed at the repository's root inside the
+   kit's repository, in the app's own folder when the template is copied out
+   (without the second line, 30 KB of the kit's classes went missing,
+   2026-12-05). The kit's themes, for the gray accent on the page's root
+   (index.html). */
 @import "tailwindcss";
 @import "thriftyui/theme.css";
 @import "thriftyui/themes.css";
 @import "thriftyui/patterns.css";
 @source "../../../node_modules/thriftyui/dist";
+@source "../node_modules/thriftyui/dist";

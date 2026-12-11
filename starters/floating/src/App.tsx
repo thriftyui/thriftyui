@@ -6,8 +6,8 @@ import { useSystemDark } from './use-system-dark'
 
 // Floating columns: two columns float over the page, between its header and
 // footer: dragged by an edge, or placed by the toolbar in the footer (reset,
-// flip, align, hide). One screen, no pages: the page is a blueprint board
-// (index.css), the columns blank -- a header and a footer round an empty body
+// flip, align, hide). One screen, no pages: the page is a plain surface in the
+// theme's neutral, for the app's own board or canvas; the columns blank -- a header and a footer round an empty body
 // each -- for the app to fill. Below 1024px, as two columns: sheets from the
 // bar along the bottom.
 
@@ -39,7 +39,7 @@ export default function App() {
           <PageHeader>
             <span className="flex-1 self-center truncate px-4 text-sm font-semibold">App</span>
           </PageHeader>
-          <PageContent id="main" className="blueprint">
+          <PageContent id="main" className="bg-neutral-2">
             {/* The page's name for a screen reader; the board shows nothing
                 else. */}
             <h1 className="sr-only">App</h1>

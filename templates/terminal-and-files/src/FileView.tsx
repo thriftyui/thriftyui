@@ -29,11 +29,13 @@ type View = FileViewState
 
 export function FileViewHeader({ view }: { view: View }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
+    // The file's name comes first: "Read only" shows only where the header has room for both (a container
+    // query on the header), as in a narrow window it would leave the name none.
+    <div className="@container flex min-w-0 flex-1 items-center gap-3 px-3">
       <span className="min-w-0 flex-1 truncate py-1 font-mono text-[11px] text-neutral-12" title={view.path ?? undefined}>
         <span className="pattern-text">{view.path ?? 'No file selected'}</span>
       </span>
-      <span className="pattern-text shrink-0 text-[10px] tracking-wide text-neutral-11 uppercase">Read only</span>
+      <span className="pattern-text hidden shrink-0 text-[10px] tracking-wide text-neutral-11 uppercase @[16rem]:inline">Read only</span>
     </div>
   )
 }

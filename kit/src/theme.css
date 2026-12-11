@@ -392,7 +392,7 @@ body {
   --finish: var(--metal);
 }
 
-/* The pattern finishes -- zebra, leopard, tiger, funfetti, sky and the
+/* The pattern finishes -- zebra, leopard, tiger, sprinkles, sky and the
    fish tank -- are in patterns.css, which an app imports after this file to
    offer them, set as --finish as metal is. The words and icons on a bar
    are marked `pattern-text`.
@@ -500,25 +500,6 @@ body {
   @keyframes fade-out {
     from { opacity: 1; }
     to { opacity: 0; }
-  }
-}
-
-/* The wheel (feed.tsx, `wheel`): each article turns back as it nears the
-   top or bottom of the box, a scroll-driven animation, only where the
-   browser has it and motion is not reduced; elsewhere the wheel snaps and
-   fades without turning. `animation-timeline` after the shorthand, which
-   would reset it. */
-@keyframes wheel-turn {
-  from { transform: perspective(500px) rotateX(38deg) scale(0.92); }
-  50% { transform: none; }
-  to { transform: perspective(500px) rotateX(-38deg) scale(0.92); }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [role="feed"][data-wheel] > article {
-      animation: wheel-turn linear both;
-      animation-timeline: view();
-    }
   }
 }
 

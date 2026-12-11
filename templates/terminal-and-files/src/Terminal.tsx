@@ -2,7 +2,11 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'reac
 import { Channel, invoke, isTauri } from '@tauri-apps/api/core'
 import { FitAddon, Ghostty, Terminal as GhosttyTerminal } from 'ghostty-web'
 import wasmUrl from 'ghostty-web/ghostty-vt.wasm?url'
+import { listen } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
+import { getCurrentWindow, UserAttentionType } from '@tauri-apps/api/window'
+import { bellDetector } from './bell'
+import { focusReport, isShiftEnter, NEWLINE } from './terminal-keys'
 import { droppedInside, droppedText } from './dropped-files'
 import { listeningOnScreen, modeFromScreen, promptWaiting } from './session-screen'
 
@@ -132,6 +136,21 @@ export function Terminal({
 }) {
   const box = useRef<HTMLDivElement>(null)
   const term = useRef<GhosttyTerminal | null>(null)
+  // The test door's request for the screen, in a development build only (src-tauri/src/test_door.rs).
+  useEffect(() => {
+    if (!isTauri() || !import.meta.env.DEV) return
+    let off: (() => void) | null = null
+    let live = true
+    listen<number>('test-door-screen', (e) => {
+      void invoke('test_door_screen', { id: e.payload, lines: term.current ? screenLines(term.current) : [] }).catch(() => {})
+    })
+      .then((unlisten) => (live ? (off = unlisten) : unlisten()))
+      .catch(() => {})
+    return () => {
+      live = false
+      off?.()
+    }
+  }, [])
   const fit = useRef<FitAddon | null>(null)
   const id = useRef<number | null>(null)
   const exited = useRef(false)
@@ -206,6 +225,23 @@ export function Terminal({
   useEffect(() => {
     shownRef.current = shown
   }, [shown])
+  // The window's focus reported to Claude Code as a terminal reports it, when it has asked (terminal-keys.ts).
+  useEffect(() => {
+    if (!isTauri()) return
+    let live = true
+    let off: (() => void) | undefined
+    getCurrentWindow()
+      .onFocusChanged(({ payload: focused }) => {
+        const report = focusReport(focused, term.current?.hasFocusEvents() ?? false)
+        if (report && !exited.current && id.current !== null) invoke('term_write', { id: id.current, data: report }).catch(() => {})
+      })
+      .then((unlisten) => (live ? (off = unlisten) : unlisten()))
+      .catch(() => {})
+    return () => {
+      live = false
+      off?.()
+    }
+  }, [])
 
   // Build the terminal once, and (re)start Claude Code on it: on first
   // showing, and on each Enter after it ends.
@@ -235,6 +271,12 @@ export function Terminal({
             return
           }
           if (id.current !== null) invoke('term_write', { id: id.current, data }).catch(() => {})
+        })
+        // Shift+Enter a new line, not a send (terminal-keys.ts).
+        t.attachCustomKeyEventHandler((e) => {
+          if (!isShiftEnter(e)) return false
+          if (!exited.current && id.current !== null) invoke('term_write', { id: id.current, data: NEWLINE }).catch(() => {})
+          return true
         })
         let wheelRest = 0
         t.attachCustomWheelEventHandler((e) => {
@@ -274,10 +316,14 @@ export function Terminal({
       }
       const channel = new Channel<TermEvent>()
       const run = { id: null as number | null }
+      const rang = bellDetector()
       channel.onmessage = (m) => {
         if (!live || run.id !== id.current) return
         if (m.event === 'output') {
           t.write(m.data)
+          // Claude finished or waits for the person: the Dock icon bounces once
+          // (requestUserAttention does nothing while the app is in front).
+          if (rang(m.data)) void getCurrentWindow().requestUserAttention(UserAttentionType.Informational)
           readScreen(t)
         } else {
           id.current = null
