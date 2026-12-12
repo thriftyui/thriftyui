@@ -22,7 +22,10 @@
 
    shadcn's tokens are roles, one colour each; the kit's parts read twelve
    steps of each scale, so the steps are drawn from the roles, the steps
-   between mixed in oklch. The contrast theme.css gives every Radix theme is
+   between mixed in oklab: shadcn writes white and black as oklch(L 0 0), a
+   hue of 0, which a mix in oklch would pull every step's hue toward (a lime
+   primary's step 11 came out yellow, hue 92 for 131, measured in Chrome
+   2026-12-12); oklab has no hue to pull. The contrast theme.css gives every Radix theme is
    not assured here: it is the project's theme's. */
 
 :root,
@@ -35,15 +38,15 @@
      the text, stronger than 3 in light and dark; 6 and 7 are shadcn's own
      lines, quieter than its grounds in dark, as shadcn draws them. */
   --neutral-1: var(--background);
-  --neutral-2: color-mix(in oklch, var(--muted) 50%, var(--background));
+  --neutral-2: color-mix(in oklab, var(--muted) 50%, var(--background));
   --neutral-3: var(--muted);
-  --neutral-4: color-mix(in oklch, var(--foreground) 2.5%, var(--muted));
-  --neutral-5: color-mix(in oklch, var(--foreground) 4.5%, var(--muted));
+  --neutral-4: color-mix(in oklab, var(--foreground) 2.5%, var(--muted));
+  --neutral-5: color-mix(in oklab, var(--foreground) 4.5%, var(--muted));
   --neutral-6: var(--border);
   --neutral-7: var(--input);
-  --neutral-8: color-mix(in oklch, var(--muted-foreground) 30%, var(--muted));
-  --neutral-9: color-mix(in oklch, var(--muted-foreground) 60%, var(--muted));
-  --neutral-10: color-mix(in oklch, var(--muted-foreground) 80%, var(--muted));
+  --neutral-8: color-mix(in oklab, var(--muted-foreground) 30%, var(--muted));
+  --neutral-9: color-mix(in oklab, var(--muted-foreground) 60%, var(--muted));
+  --neutral-10: color-mix(in oklab, var(--muted-foreground) 80%, var(--muted));
   --neutral-11: var(--muted-foreground);
   --neutral-12: var(--foreground);
 
@@ -51,33 +54,33 @@
      toward the background, stronger ones toward the text. shadcn's own
      --accent is a hover surface, and colours what is chosen and
      highlighted below. */
-  --accent-1: color-mix(in oklch, var(--primary) 4%, var(--background));
-  --accent-2: color-mix(in oklch, var(--primary) 8%, var(--background));
-  --accent-3: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --accent-4: color-mix(in oklch, var(--primary) 17%, var(--background));
-  --accent-5: color-mix(in oklch, var(--primary) 23%, var(--background));
-  --accent-6: color-mix(in oklch, var(--primary) 30%, var(--background));
-  --accent-7: color-mix(in oklch, var(--primary) 40%, var(--background));
-  --accent-8: color-mix(in oklch, var(--primary) 55%, var(--background));
+  --accent-1: color-mix(in oklab, var(--primary) 4%, var(--background));
+  --accent-2: color-mix(in oklab, var(--primary) 8%, var(--background));
+  --accent-3: color-mix(in oklab, var(--primary) 12%, var(--background));
+  --accent-4: color-mix(in oklab, var(--primary) 17%, var(--background));
+  --accent-5: color-mix(in oklab, var(--primary) 23%, var(--background));
+  --accent-6: color-mix(in oklab, var(--primary) 30%, var(--background));
+  --accent-7: color-mix(in oklab, var(--primary) 40%, var(--background));
+  --accent-8: color-mix(in oklab, var(--primary) 55%, var(--background));
   --accent-9: var(--primary);
-  --accent-10: color-mix(in oklch, var(--primary) 85%, var(--foreground));
-  --accent-11: color-mix(in oklch, var(--primary) 70%, var(--foreground));
-  --accent-12: color-mix(in oklch, var(--primary) 45%, var(--foreground));
+  --accent-10: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+  --accent-11: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+  --accent-12: color-mix(in oklab, var(--primary) 45%, var(--foreground));
 
   /* danger: shadcn's --destructive, drawn the same way. success and
      warning keep theme.css's, as shadcn has no role for them. */
-  --danger-1: color-mix(in oklch, var(--destructive) 4%, var(--background));
-  --danger-2: color-mix(in oklch, var(--destructive) 8%, var(--background));
-  --danger-3: color-mix(in oklch, var(--destructive) 12%, var(--background));
-  --danger-4: color-mix(in oklch, var(--destructive) 17%, var(--background));
-  --danger-5: color-mix(in oklch, var(--destructive) 23%, var(--background));
-  --danger-6: color-mix(in oklch, var(--destructive) 30%, var(--background));
-  --danger-7: color-mix(in oklch, var(--destructive) 40%, var(--background));
-  --danger-8: color-mix(in oklch, var(--destructive) 55%, var(--background));
+  --danger-1: color-mix(in oklab, var(--destructive) 4%, var(--background));
+  --danger-2: color-mix(in oklab, var(--destructive) 8%, var(--background));
+  --danger-3: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  --danger-4: color-mix(in oklab, var(--destructive) 17%, var(--background));
+  --danger-5: color-mix(in oklab, var(--destructive) 23%, var(--background));
+  --danger-6: color-mix(in oklab, var(--destructive) 30%, var(--background));
+  --danger-7: color-mix(in oklab, var(--destructive) 40%, var(--background));
+  --danger-8: color-mix(in oklab, var(--destructive) 55%, var(--background));
   --danger-9: var(--destructive);
-  --danger-10: color-mix(in oklch, var(--destructive) 85%, var(--foreground));
-  --danger-11: color-mix(in oklch, var(--destructive) 70%, var(--foreground));
-  --danger-12: color-mix(in oklch, var(--destructive) 45%, var(--foreground));
+  --danger-10: color-mix(in oklab, var(--destructive) 85%, var(--foreground));
+  --danger-11: color-mix(in oklab, var(--destructive) 70%, var(--foreground));
+  --danger-12: color-mix(in oklab, var(--destructive) 45%, var(--foreground));
 
     /* The parts' own colours, each from the role shadcn's own parts give
        it: a solid button its primary, a plain one its secondary, a field's
@@ -101,7 +104,7 @@
   --overlay: oklch(0 0 0 / 0.5);
   --bank-card-line: var(--border);
   --bank-card-text: var(--card-foreground);
-  --bank-card-print: color-mix(in oklch, var(--muted-foreground) 60%, var(--muted));
+  --bank-card-print: color-mix(in oklab, var(--muted-foreground) 60%, var(--muted));
   --dialog: var(--background);
   --dialog-bar: var(--dialog-header, var(--background));
   --dialog-line: var(--border);
@@ -113,7 +116,7 @@
   --button-danger-text: oklch(1 0 0);
   --field: var(--background);
   --field-border: var(--input);
-  --field-border-hover: color-mix(in oklch, var(--muted-foreground) 40%, var(--input));
+  --field-border-hover: color-mix(in oklab, var(--muted-foreground) 40%, var(--input));
   --field-error: var(--destructive);
   --focus: var(--ring);
   --choice-on: var(--primary);
@@ -140,16 +143,16 @@
 [data-column] .dark {
   color: var(--neutral-12);
   --neutral-1: var(--sidebar);
-  --neutral-2: color-mix(in oklch, var(--sidebar-accent) 50%, var(--sidebar));
+  --neutral-2: color-mix(in oklab, var(--sidebar-accent) 50%, var(--sidebar));
   --neutral-3: var(--sidebar-accent);
-  --neutral-4: color-mix(in oklch, var(--sidebar-foreground) 2.5%, var(--sidebar-accent));
-  --neutral-5: color-mix(in oklch, var(--sidebar-foreground) 4.5%, var(--sidebar-accent));
+  --neutral-4: color-mix(in oklab, var(--sidebar-foreground) 2.5%, var(--sidebar-accent));
+  --neutral-5: color-mix(in oklab, var(--sidebar-foreground) 4.5%, var(--sidebar-accent));
   --neutral-6: var(--sidebar-border);
   --neutral-7: var(--sidebar-border);
-  --neutral-8: color-mix(in oklch, var(--sidebar-foreground) 25%, var(--sidebar));
-  --neutral-9: color-mix(in oklch, var(--sidebar-foreground) 45%, var(--sidebar));
-  --neutral-10: color-mix(in oklch, var(--sidebar-foreground) 58%, var(--sidebar));
-  --neutral-11: color-mix(in oklch, var(--sidebar-foreground) 70%, var(--sidebar));
+  --neutral-8: color-mix(in oklab, var(--sidebar-foreground) 25%, var(--sidebar));
+  --neutral-9: color-mix(in oklab, var(--sidebar-foreground) 45%, var(--sidebar));
+  --neutral-10: color-mix(in oklab, var(--sidebar-foreground) 58%, var(--sidebar));
+  --neutral-11: color-mix(in oklab, var(--sidebar-foreground) 70%, var(--sidebar));
   --neutral-12: var(--sidebar-foreground);
   --chosen: var(--sidebar-accent);
   --chosen-text: var(--sidebar-accent-foreground);

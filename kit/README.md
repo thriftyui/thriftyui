@@ -1,7 +1,8 @@
 # thriftyui
 
-React components built on Radix Primitives and Radix Colors, styled with
-Tailwind CSS 4. They support light and dark mode, any Radix Colors scale
+React components on Radix and Tailwind CSS for building agent-powered
+applications. Built on Radix Primitives and Radix Colors and styled with
+Tailwind CSS 4, they support light and dark mode, any Radix Colors scale
 as the accent or neutral colour, adjustable corners, and right-to-left
 languages.
 

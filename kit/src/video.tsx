@@ -64,8 +64,16 @@ type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
 const captionsTrack = (video: HTMLVideoElement) =>
   Array.from(video.textTracks ?? []).find((t) => t.kind === 'captions' || t.kind === 'subtitles')
 
-/** A cue's text without its WebVTT tags (<v Name>, <i>, <b>). */
-const cueText = (cue: TextTrackCue) => ('text' in cue ? String(cue.text) : '').replace(/<[^>]+>/g, '')
+/** A cue's text without its WebVTT tags (<v Name>, <i>, <b>), taken out again until none is left. It is shown as
+ *  text, never as HTML. */
+const cueText = (cue: TextTrackCue) => {
+  let text = 'text' in cue ? String(cue.text) : ''
+  for (let before = ''; before !== text; ) {
+    before = text
+    text = text.replace(/<[^>]+>/g, '')
+  }
+  return text
+}
 
 /** A video with the kit's controls: the browser's <video>, inline on a
  *  phone, with a bar of play, the seek bar, the time, captions, sound,

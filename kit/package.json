@@ -1,8 +1,8 @@
 {
   "name": "thriftyui",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "license": "MIT",
-  "description": "React components on Radix Primitives and Radix Colors, styled with Tailwind CSS.",
+  "description": "React components on Radix and Tailwind CSS for building agent-powered applications.",
   "type": "module",
   "sideEffects": [
     "**/*.css"
